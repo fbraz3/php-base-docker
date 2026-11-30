@@ -17,9 +17,8 @@ RUN apt-get update && apt-get install -y curl
 RUN mkdir -p /opt/tools
 
 # Symfony CLI
-RUN curl -sS https://get.symfony.com/cli/installer | bash && \
-    mv $HOME/.symfony*/bin/symfony /opt/tools/symfony && \
-    ln -s /opt/tools/symfony /usr/local/bin/symfony
+RUN curl -fsSL https://get.symfony.com/cli/installer | bash -s -- --install-dir=/opt/tools && \
+    ln -sf /opt/tools/symfony /usr/local/bin/symfony
 
 RUN update-alternatives  --set php /usr/bin/php$PHP_VERSION
 
