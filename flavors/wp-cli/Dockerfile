@@ -16,9 +16,14 @@ RUN for i in {1..10}; do \
 RUN apt-get update && apt-get install -y curl
 RUN mkdir -p /opt/tools
 
-# WP-CLI
-RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && \
-    chmod +x wp-cli.phar && mv wp-cli.phar /opt/tools/wp && \
+# WP-CLI (pin v2.12.0 for PHP < 7.2 since WP-CLI v3.0+ requires PHP 7.2.24+)
+RUN if dpkg --compare-versions "$PHP_VERSION" lt "7.2"; then \
+      WP_CLI_URL="https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar"; \
+    else \
+      WP_CLI_URL="https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar"; \
+    fi && \
+    curl -fsSL -o /opt/tools/wp "$WP_CLI_URL" && \
+    chmod +x /opt/tools/wp && \
     ln -s /opt/tools/wp /usr/local/bin/wp
 
 USER php
