@@ -116,8 +116,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           context: .
           file: flavors/wp-cli/Dockerfile
-          pull: true
-          no-cache: ${{ github.event_name == 'schedule' || inputs.no_cache == true }}
+          pull: false
+          no-cache: false
           push: true
           cache-from: |
             type=gha,scope=${{ env.CACHE_VERSION }}-${{ github.workflow }}-${{ matrix.php_version }}-amd64

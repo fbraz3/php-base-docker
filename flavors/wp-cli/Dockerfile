@@ -8,13 +8,15 @@ ARG BUILD_ARCH
 ENV DEBIAN_FRONTEND=noninteractive
 ENV ENTRYPOINT_COMMAND="/usr/local/bin/wp --allow-root"
 
-#ensure php repo is up-to-date
-RUN for i in {1..10}; do \
+# Ensure php repo is up-to-date
+RUN for i in $(seq 1 10); do \
       add-apt-repository -y ppa:ondrej/php && break || sleep 10; \
     done
 
-RUN apt-get update && apt-get install -y curl
-RUN mkdir -p /opt/tools
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/* && \
+    mkdir -p /opt/tools
 
 # WP-CLI (pin v2.12.0 for PHP < 7.2 since WP-CLI v3.0+ requires PHP 7.2.24+)
 RUN if dpkg --compare-versions "$PHP_VERSION" lt "7.2"; then \
@@ -22,7 +24,7 @@ RUN if dpkg --compare-versions "$PHP_VERSION" lt "7.2"; then \
     else \
       WP_CLI_URL="https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar"; \
     fi && \
-    curl -fsSL -o /opt/tools/wp "$WP_CLI_URL" && \
+    curl --retry 5 --retry-delay 5 --retry-all-errors -fsSL -o /opt/tools/wp "$WP_CLI_URL" && \
     chmod +x /opt/tools/wp && \
     ln -s /opt/tools/wp /usr/local/bin/wp
 
